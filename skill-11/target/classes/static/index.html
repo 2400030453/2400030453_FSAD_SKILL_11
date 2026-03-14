@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill 11 - Spring Boot API Integration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Skill 11 - API Integration</h1>
+    <div id="app">
+        <button onclick="loadLocalUsers()">Load Local Users</button>
+        <button onclick="loadApiUsers()">Load API Users</button>
+        <button onclick="loadPosts()">Load Fake Posts</button>
+        <div id="content"></div>
+    </div>
+
+    <script>
+        async function fetchData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network error');
+                return await response.json();
+            } catch (error) {
+                return { error: error.message };
+            }
+        }
+
+        function renderUsers(users) {
+            if (users.error) return `<p class="error">Error: ${users.error}</p>`;
+            return '<ul>' + users.map(user => `
+                <li>
+                    <strong>Name:</strong> ${user.name}<br>
+                    <strong>Email:</strong> ${user.email}<br>
+                    <strong>Phone:</strong> ${user.phone}
+                </li>
+            `).join('') + '</ul>';
+        }
+
+        function renderPosts(posts) {
+            if (posts.error) return `<p class="error">Error: ${posts.error}</p>`;
+            return '<ul>' + posts.map(post => `
+                <li>
+                    <h3>${post.title}</h3>
+                    <p>${post.body}</p>
+                    <strong>User ID:</strong> ${post.userId}
+                </li>
+            `).join('') + '</ul>';
+        }
+
+        async function loadLocalUsers() {
+            const users = await fetchData('/api/local-users');
+            document.getElementById('content').innerHTML = renderUsers(users);
+        }
+
+        async function loadApiUsers() {
+            const users = await fetchData('/api/users');
+            document.getElementById('content').innerHTML = renderUsers(users);
+        }
+
+        async function loadPosts() {
+            const posts = await fetchData('/api/posts');
+            document.getElementById('content').innerHTML = renderPosts(posts);
+        }
+    </script>
+</body>
+</html>
